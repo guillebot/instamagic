@@ -725,7 +725,7 @@ export function BlurPanel({ image, captureKeys = true, onChanged, onStatus, onMa
   }, [displaySrc]);
 
   return (
-    <div className="prep-panel">
+    <div className="prep-panel blur-panel">
       <div
         className="preview-frame crop-stage prep-stage blur-draw-stage"
         ref={frameRef}
@@ -753,14 +753,14 @@ export function BlurPanel({ image, captureKeys = true, onChanged, onStatus, onMa
                   ...row,
                   tag: row.covered
                     ? `✓ ${pct(row.coverage)}`
-                    : `cover this — ${pct(row.coverage)} (needs ${thresholdPercent(report)}%)`,
+                    : `✗ ${pct(row.coverage)}/${thresholdPercent(report)}%`,
                 }))
               : (image.blur_unlock_highlights ?? [])
                   .filter((row) => row.kind !== "detection")
                   .map((row) => ({
                     ...row,
                     covered: false,
-                    tag: row.coverage !== undefined ? `cover this — ${pct(row.coverage)}` : "cover this",
+                    tag: row.coverage !== undefined ? `✗ ${pct(row.coverage)}` : "✗",
                   }));
           return regions.map((region, index) => {
             const css = cropToCss({ x: region.x, y: region.y, width: region.width, height: region.height }, layout);
@@ -916,17 +916,27 @@ export function BlurPanel({ image, captureKeys = true, onChanged, onStatus, onMa
           ) : null}
         </div>
         {error ? <p className="error" role="alert">{error}</p> : null}
-        {isDoNotPost ? (
-          <p className="help">
-            <strong>Blur to unlock.</strong> Draw or suggest covers, approve to run verification (coverage +
-            re-classify on the blurred render). Crop stays disabled until unlocked.
-          </p>
-        ) : (
-          <p className="help">
-            Drag to add a cover, or suggest ellipses from the local safety boxes. Derivatives only.
-            Enter/A approves the set.
-          </p>
-        )}
+        <details className="blur-help" data-testid="blur-help">
+          <summary aria-label="Blur editor help">?</summary>
+          {isDoNotPost ? (
+            <p className="help">
+              <strong>Blur to unlock.</strong> Draw or suggest covers, approve to run verification (coverage +
+              re-classify on the blurred render). Crop stays disabled until unlocked.
+            </p>
+          ) : (
+            <p className="help">
+              Drag to add a cover, or suggest ellipses from the local safety boxes. Derivatives only.
+              Enter/A approves the set.
+            </p>
+          )}
+          {coverage.data ? (
+            <p className="help">
+              Red dashed boxes are the flagged areas (from the original photo); each needs ≥
+              {thresholdPercent(coverage.data)}% under the blur. Soft feathered edges only count partly, so the
+              solid part of the cover must reach past the red box — enlarge the cover or lower feather.
+            </p>
+          ) : null}
+        </details>
         {coverage.data && (coverage.data.regions.length > 0 || coverage.data.do_not_post) ? (
           <div className="blur-gate-panel" data-testid="blur-gate-panel">
             <div className="blur-gate-summary" data-testid="blur-gate-summary">
@@ -945,7 +955,7 @@ export function BlurPanel({ image, captureKeys = true, onChanged, onStatus, onMa
                 disabled={busy || saving || items.length === 0 || detectorBusy}
                 onClick={() => void probeQueue.runNow()}
               >
-                {detectorBusy ? "Testing blurred image…" : "Test blurred image with detector"}
+                {detectorBusy ? "Testing…" : "Test with detector"}
               </button>
             ) : null}
             <ul className="coverage-checks" data-testid="coverage-checks">
@@ -954,13 +964,6 @@ export function BlurPanel({ image, captureKeys = true, onChanged, onStatus, onMa
                   {line.text}
                 </li>
               ))}
-              {coverage.data.regions.some((row) => !row.covered) ? (
-                <li className="coverage-hint">
-                  Red dashed boxes are the flagged areas (from the original photo); each needs ≥
-                  {thresholdPercent(coverage.data)}% under the blur. Soft feathered edges only count partly, so
-                  the solid part of the cover must reach past the red box — enlarge the cover or lower feather.
-                </li>
-              ) : null}
             </ul>
           </div>
         ) : null}
@@ -1046,22 +1049,23 @@ export function BlurPanel({ image, captureKeys = true, onChanged, onStatus, onMa
           </button>
         </div>
         {items.length ? (
-          <ul className="blur-list">
-            {items.map((blur) => (
-              <li key={blur.id}>
-                {blur.shape} · {blur.edge_mode ?? defaultEdgeMode(blur.shape)} · σ {blur.radius.toFixed(1)} · feather{" "}
-                {blur.feather}px
-                {blur.covers_unsafe ? " · covers unsafe" : " · manual"}
-                {blur.approved ? " · approved" : ""}
-              </li>
-            ))}
-          </ul>
+          <details className="blur-list-details">
+            <summary>
+              {items.length} cover{items.length === 1 ? "" : "s"}
+            </summary>
+            <ul className="blur-list">
+              {items.map((blur) => (
+                <li key={blur.id}>
+                  {blur.shape} · {blur.edge_mode ?? defaultEdgeMode(blur.shape)} · σ {blur.radius.toFixed(1)} · feather{" "}
+                  {blur.feather}px
+                  {blur.covers_unsafe ? " · covers unsafe" : " · manual"}
+                  {blur.approved ? " · approved" : ""}
+                </li>
+              ))}
+            </ul>
+          </details>
         ) : (
-          <p className="help">
-            {blurs.isLoading
-              ? "Loading…"
-              : "No covers yet — drag a region, or Suggest from model when boxes exist."}
-          </p>
+          <p className="help">{blurs.isLoading ? "Loading…" : "Drag on the photo to add a cover."}</p>
         )}
       </div>
     </div>
