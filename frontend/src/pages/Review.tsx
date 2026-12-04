@@ -1201,7 +1201,7 @@ export function ReviewPage() {
         <div className="overlay" role="presentation" onClick={closeClassify}>
           <div
             ref={classifyDialogRef}
-            className="dialog dialog-classify"
+            className={`dialog dialog-classify${prepMode === "blur" ? " classify-blur-mode" : ""}`}
             role="dialog"
             aria-modal="true"
             aria-label="Classify image"

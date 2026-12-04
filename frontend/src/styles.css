@@ -1323,3 +1323,65 @@ a.badge { text-decoration: none; }
 .music-track { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(127, 127, 127, 0.2); }
 .music-track audio { height: 32px; }
 .reel-proposals { align-items: center; gap: 12px; margin: 8px 0; }
+
+/* Blur editor: the photo is the dominant element. The dialog fills the viewport, the
+   publish panel and shortcut legend are hidden while blurring, and the controls sit in a
+   compact side column (desktop) or a short scrolling strip under the photo (phone). The
+   image still fills its frame (inset 0 + object-fit: contain), so cover coordinates keep
+   mapping through containedLayout() exactly as before. */
+.overlay:has(> .classify-blur-mode) { padding: 6px; }
+.dialog-classify.classify-blur-mode {
+  width: 100%;
+  height: calc(100vh - 12px);
+  height: calc(100dvh - 12px);
+  max-height: calc(100dvh - 12px);
+  padding: 8px 10px;
+  gap: 6px;
+  border-radius: 10px;
+}
+.classify-blur-mode .classify-publish,
+.classify-blur-mode .modal-shortcut-legend { display: none; }
+.classify-blur-mode .blur-panel { min-height: 0; gap: 8px; }
+.classify-blur-mode .blur-panel .prep-stage.preview-frame { min-height: 200px; border-radius: 6px; }
+.blur-panel .prep-controls { font-size: 13px; }
+.blur-panel .prep-controls .row { gap: 6px; flex-wrap: wrap; }
+.blur-panel .blur-approve-top { margin-bottom: 0; }
+.blur-panel .blur-approve-primary { font-size: 1rem; padding: 8px 14px; }
+.blur-panel .blur-gate-summary { grid-template-columns: 1fr; gap: 2px; margin: 0 0 4px; font-size: 12px; }
+.blur-panel .coverage-checks { margin: 2px 0 4px; font-size: 12px; }
+.blur-panel .flag-tag { font-size: 11px; }
+.blur-help { justify-self: start; }
+.blur-help > summary {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid #5a606a;
+  color: #b7b1a8;
+  font-size: 13px;
+  cursor: pointer;
+  list-style: none;
+}
+.blur-help > summary::-webkit-details-marker { display: none; }
+.blur-help[open] > summary { margin-bottom: 4px; }
+.blur-help .help { margin: 0 0 4px; font-size: 12px; }
+.blur-list-details > summary { cursor: pointer; color: #b7b1a8; font-size: 12px; }
+.blur-list-details .blur-list { margin-top: 4px; gap: 2px; }
+.blur-list-details .blur-list li { font-size: 12px; }
+@media (min-width: 900px) {
+  .classify-blur-mode .blur-panel { flex-direction: row; align-items: stretch; }
+  .classify-blur-mode .blur-panel .prep-stage.preview-frame { flex: 1 1 auto; min-width: 0; }
+  .classify-blur-mode .blur-panel .prep-controls {
+    flex: 0 0 280px;
+    width: 280px;
+    align-content: start;
+    overflow-y: auto;
+    min-height: 0;
+  }
+}
+@media (max-width: 899px) {
+  .classify-blur-mode .blur-panel .prep-controls { max-height: 34vh; max-height: 34dvh; overflow-y: auto; }
+  .classify-blur-mode .modal-shortcut-legend,
+  .classify-blur-mode .classify-toolbar .classify-meta { display: none; }
+}
